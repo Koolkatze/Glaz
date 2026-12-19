@@ -6,6 +6,7 @@ import '../theme.dart';
 import 'assistant_screen.dart';
 import 'factcheck_screen.dart';
 import 'gemini_screen.dart';
+import 'mirilla_screen.dart';
 import 'reader_screen.dart';
 
 /// A module's own page in the Menu tab: on the glasses or not, its
@@ -101,6 +102,8 @@ class ModuleSettingsScreen extends StatelessWidget {
             if (module.id == 'reader') const ReaderLibrary(),
             // its home page: the bookmarks, kept on the phone
             if (module.id == 'gemini') const GeminiBookmarks(),
+            // the screen capture, started and stopped on the phone
+            if (module.id == 'mirilla') const MirillaControls(),
           ],
         ),
       ),

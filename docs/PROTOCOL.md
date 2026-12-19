@@ -444,6 +444,7 @@ Every event is exactly 2 bytes, except `NET_REQUEST` and the photo chunks.
 | `0x09` | `LUA_RESULT` | `[0x09, id, more, bytes...]` | what `LUA_EVAL`'s Lua printed and returned, or its error, in packets — see [Lua console](#lua-console) |
 | `0x0B` | `FLIPPER` | `[0x0B, 1]` / `[0x0B, 0]` / `[0x0B, 2, seq]` | Flipper: show the Flipper's screen, stop, frame `seq` taken — see [FLIPPER.md](FLIPPER.md) |
 | `0x0C` | `TERM` | `[0x0C, 1, cols, rows]` / `[0x0C, 0]` / `[0x0C, 2, seq]` | Terminal: start a shell this size, stop, frame `seq` taken — see [Terminal](#terminal) |
+| `0x31` | `MIRILLA` | `[0x31, 1]` / `[0x31, 0]` / `[0x31, 2, seq]` | Mirilla: send the phone's screen, stop, frame `seq` taken — see [apps/mirilla](../apps/mirilla/README.md) |
 | `0x07` | photo chunk | `[0x07, jpeg bytes...]` | part of a photo (Camera module) |
 | `0x08` | photo end | `[0x08]` | last chunk; the photo is complete |
 | `0x1F` | `REC_START` | `[0x1F, bits, rate / 1000, for]` | Recorder starts a recording — see [Recorder](#recorder); `for` = `1`: the Assistant listening, see [Assistant](#assistant); `2`: Translate listening, see [Translate](#translate); `3`: the Tuner listening, see [Tuner](#tuner); `4`: Factchecker listening, see [Factchecker](#factchecker). Any `for` but `0` (or none) is not a recording |

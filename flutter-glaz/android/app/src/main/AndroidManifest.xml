@@ -37,6 +37,8 @@
     <uses-permission android:name="android.permission.REQUEST_COMPANION_START_FOREGROUND_SERVICES_FROM_BACKGROUND" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Mirilla captures the screen for the glasses (MirillaService.kt). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
     <!-- The link service's notification, asked for on Android 13+ -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <application
@@ -108,6 +110,12 @@
         <service
             android:name=".LinkService"
             android:foregroundServiceType="connectedDevice"
+            android:exported="false" />
+        <!-- Mirilla: the screen captured for the glasses, with its own
+             "Mirilla" notification (MirillaService.kt). -->
+        <service
+            android:name=".MirillaService"
+            android:foregroundServiceType="mediaProjection"
             android:exported="false" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

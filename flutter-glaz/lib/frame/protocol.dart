@@ -80,6 +80,10 @@ const flipper = 0x0B;
 /// (apps/term/term.lua).
 const term = 0x0C;
 
+/// apps/mirilla/mirilla.lua: [1] send the phone's screen, [0] stop,
+/// [2, seq] frame taken. Past 0x30: every code below it is taken.
+const mirilla = 0x31;
+
 // The frame_msg camera library's own codes, used by Camera and Time series
 const photoChunk = 0x07;
 const photoEnd = 0x08;
@@ -140,6 +144,7 @@ const codeNames = {
   recDrop: 'REC_DROP',
   luaResult: 'LUA_RESULT',
   flipper: 'FLIPPER',
+  mirilla: 'MIRILLA',
   term: 'TERM',
   textGet: 'TEXT_GET',
   geminiGet: 'GEM_GET',

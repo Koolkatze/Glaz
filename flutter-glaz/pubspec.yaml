@@ -4,7 +4,7 @@ publish_to: 'none'
 
 # Shown in the About tab too: keep lib/screens/about_screen.dart in step
 # (test/version_test.dart checks it).
-version: 4.17.3+84
+version: 4.18.0+85
 
 environment:
   sdk: ^3.13.3
@@ -63,6 +63,7 @@ flutter:
     - assets/lua/apps/firmware/
     - assets/lua/apps/flipper/
     - assets/lua/apps/gemini/
+    - assets/lua/apps/mirilla/
     - assets/lua/apps/notifications/
     - assets/lua/apps/notifyset/
     - assets/lua/apps/photo/

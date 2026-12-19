@@ -442,6 +442,32 @@ const glassesMenu = <MenuSection>[
           'drive it.',
     ),
     GlassesModule(
+      'mirilla',
+      'Mirilla',
+      ModuleKind.app,
+      Icons.smart_display,
+      "The phone's screen in four shades, its pixels four times as big: "
+          'a video in full screen, say. Start it on this page; the sound '
+          'stays on the phone.',
+      settings: [
+        ModuleSetting.choice(
+          'size',
+          'Size',
+          '128x72',
+          ['128x72', '96x54'],
+          optionLabels: ['128 x 72, bigger', '96 x 54, faster'],
+          help: 'Pixels the phone sends; both are drawn four times as big.',
+        ),
+        ModuleSetting.choice(
+          'colors',
+          'Colours',
+          'green',
+          ['green', 'amber', 'blue'],
+          optionLabels: ['Green', 'Amber', 'Blue'],
+        ),
+      ],
+    ),
+    GlassesModule(
       'term',
       'Terminal',
       ModuleKind.app,

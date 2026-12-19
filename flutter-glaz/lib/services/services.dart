@@ -19,6 +19,7 @@ import 'glasses_lua.dart';
 import 'hold.dart';
 import 'keys.dart';
 import 'location.dart';
+import 'mirilla.dart';
 import 'module_settings.dart';
 import 'network.dart';
 import 'notifications.dart';
@@ -60,6 +61,7 @@ class Services {
     this.parts,
     this.scales,
     this.factcheck,
+    this.mirilla,
   ) : hold = LinkHold(link, settings, flipperRemote);
 
   final Settings settings;
@@ -88,6 +90,7 @@ class Services {
   final TunerService tuner;
   final ScalesService scales;
   final FactCheckService factcheck;
+  final MirillaMirror mirilla;
 
   /// Which apps each pair of glasses has (docs/DEVICES.md).
   final GlassesParts parts;
@@ -154,6 +157,7 @@ class Services {
       await GlassesParts.load(rootBundle),
       ScalesService(link),
       FactCheckService(link, s, Transcriber.platform, dir: assistantAt),
+      MirillaMirror(link, s),
     );
     await services.reader.load();
     await services.assistant.load();
@@ -165,6 +169,7 @@ class Services {
     SettingsSync(link, s);
     services.keys.attach();
     services.flipper.attach();
+    services.mirilla.attach();
     services.flipperRemote.attach();
     services.term.attach();
     services.tuner.attach();

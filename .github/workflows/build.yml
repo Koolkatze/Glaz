@@ -1,0 +1,171 @@
+# Koolkatze/glaz: glaz with Mirilla, built on every push to main.
+#
+# Makes the release "ultima", always the newest build:
+#   glaz.apk                               the phone app (firmware inside)
+#   frame-firmware-<official>.zip          the newest official firmware
+#   frame-firmware-v<yy.ddd.HHMM>-glaz.zip glaz's, from antono/frame-codebase
+#
+# Signing: the secrets ANDROID_KEYSTORE (base64 of the .jks) and
+# ANDROID_KEY_PROPERTIES (key.properties, storeFile=glaz.jks), so every
+# build installs over the last. Without them, a debug key of the runner's.
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**', '**.png']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build
+  cancel-in-progress: true
+
+env:
+  FIRMWARE_REPO: antono/frame-codebase
+  FIRMWARE_REF: glaz/stable
+  OFFICIAL_REPO: brilliantlabsAR/frame-codebase
+  FLUTTER_VERSION: 3.47.4
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    outputs:
+      glaz: ${{ steps.build.outputs.glaz }}
+      official: ${{ steps.official.outputs.official }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ env.FIRMWARE_REPO }}
+          ref: ${{ env.FIRMWARE_REF }}
+          submodules: recursive
+      - uses: carlosperate/arm-none-eabi-gcc-action@v1
+        with:
+          release: 13.3.Rel1
+      - name: nrfutil
+        run: |
+          mkdir -p "$HOME/bin"
+          curl -sSfL -o "$HOME/bin/nrfutil" \
+            'https://files.nordicsemi.com/ui/api/v1/download?repoKey=swtools&path=external/nrfutil/executables/x86_64-unknown-linux-gnu/nrfutil&isNativeBrowsing=false'
+          chmod +x "$HOME/bin/nrfutil"
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+          "$HOME/bin/nrfutil" install nrf5sdk-tools
+      - id: build
+        run: |
+          v=v$(TZ=UTC0 git log -1 --format=%cd --date=format-local:%y.%j.%H%M)-glaz
+          make application BUILD_VERSION="$v"
+          nrfutil nrf5sdk-tools pkg generate \
+            --hw-version 52 --application-version 0 \
+            --application build/application.hex --sd-req 0x0123 \
+            --key-file source/bootloader/dfu_private_key.pem \
+            "build/frame-firmware-$v.zip"
+          echo "glaz=$v" >> "$GITHUB_OUTPUT"
+      - id: official
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view -R "$OFFICIAL_REPO" --json tagName --jq .tagName)
+          gh release download "$tag" -R "$OFFICIAL_REPO" -p "frame-firmware-$tag.zip" -D build
+          echo "official=$tag" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: firmware
+          path: build/frame-firmware-*.zip
+          if-no-files-found: error
+
+  apk:
+    needs: firmware
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ env.FIRMWARE_REPO }}
+          ref: ${{ env.FIRMWARE_REF }}
+          path: frame-codebase
+      - uses: actions/download-artifact@v8
+        with:
+          name: firmware
+          path: frame-codebase/build
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: Assets
+        working-directory: flutter-glaz
+        env:
+          FRAME_CODEBASE: ${{ github.workspace }}/frame-codebase
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tool/link_apps.sh
+          tool/compile_lua.sh
+          tool/fetch_firmware.sh
+      - name: Signing key
+        working-directory: flutter-glaz/android
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          if [ -n "$KEYSTORE" ] && [ -n "$KEY_PROPERTIES" ]; then
+            echo "$KEYSTORE" | base64 -d > glaz.jks
+            printf '%s\n' "$KEY_PROPERTIES" > key.properties
+          else
+            echo "::warning::no signing secrets; the APK is signed with a new key"
+          fi
+      - name: Analyze
+        working-directory: flutter-glaz
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos lib/services/mirilla.dart \
+            lib/screens/mirilla_screen.dart lib/services/services.dart \
+            lib/glasses_menu.dart lib/frame/protocol.dart
+      - name: Build
+        working-directory: flutter-glaz
+        run: |
+          flutter build apk --release
+          mkdir -p ../dist
+          cp build/app/outputs/flutter-apk/app-release.apk ../dist/glaz.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: apk
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    needs: [firmware, apk]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GLAZ: ${{ needs.firmware.outputs.glaz }}
+          OFFICIAL: ${{ needs.firmware.outputs.official }}
+        run: |
+          phone=$(sed -n 's/^version: *//p' flutter-glaz/pubspec.yaml)
+          glasses=$(sed -n "s/^local VERSION *= *'\(.*\)'/\1/p" apps/about/about.lua)
+          cat > notes.md <<EOF
+          glaz with Mirilla (Apps > Mirilla on the glasses, Menu > Mirilla on the phone).
+
+          Phone app $phone, glasses app $glasses, from ${GITHUB_SHA::7}.
+
+          - \`glaz.apk\` -- the phone app
+          - \`frame-firmware-$OFFICIAL.zip\` -- the newest official firmware
+          - \`frame-firmware-$GLAZ.zip\` -- glaz's own firmware
+          EOF
+          ls -l dist
+          gh release delete ultima --yes --cleanup-tag 2>/dev/null || true
+          gh release create ultima dist/* --target "$GITHUB_SHA" \
+            --title "glaz + Mirilla $phone" --notes-file notes.md --latest

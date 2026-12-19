@@ -22,6 +22,8 @@ permissions:
 
 jobs:
   version:
+    # antono's releases only
+    if: github.repository == 'antono/glaz'
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.v.outputs.version }}

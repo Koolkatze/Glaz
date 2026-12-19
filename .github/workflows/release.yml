@@ -40,6 +40,8 @@ env:
 
 jobs:
   version:
+    # antono's releases; Koolkatze/glaz builds with build.yml
+    if: github.repository == 'antono/glaz'
     runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.v.outputs.version }}

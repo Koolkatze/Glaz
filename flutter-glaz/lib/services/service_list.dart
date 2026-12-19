@@ -76,6 +76,13 @@ const services = [
     true,
   ),
   GlazService(
+    'mirilla',
+    'Mirilla',
+    "The phone's screen on the glasses, in Apps > Mirilla; started in "
+        'Menu > Mirilla',
+    true,
+  ),
+  GlazService(
     'flipper_remote',
     'Flipper remote',
     "A Flipper Zero's Glaz app drives the glasses and shows their name, "

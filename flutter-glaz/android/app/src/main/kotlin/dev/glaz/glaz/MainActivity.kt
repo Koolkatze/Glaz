@@ -27,9 +27,13 @@ class MainActivity : FlutterActivity() {
         if (GlazEngine.activity === this) GlazEngine.activity = null
     }
 
-    /** The Flipper chooser's answer goes to Companion, the rest to Flutter. */
+    /**
+     * The Flipper chooser's answer goes to Companion, the screen capture's
+     * to Mirilla, the rest to Flutter.
+     */
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (GlazEngine.companion?.onActivityResult(requestCode, resultCode, data) == true) return
+        if (GlazEngine.mirilla?.onActivityResult(requestCode, resultCode, data) == true) return
         super.onActivityResult(requestCode, resultCode, data)
     }
 

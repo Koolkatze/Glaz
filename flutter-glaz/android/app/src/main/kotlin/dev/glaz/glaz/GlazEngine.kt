@@ -32,6 +32,10 @@ object GlazEngine {
     var companion: Companion? = null
         private set
 
+    /** Mirilla's screen capture, for the consent screen's answer. */
+    var mirilla: Mirilla? = null
+        private set
+
     /** The activity showing the engine, for what needs one: the chooser. */
     var activity: Activity? = null
         set(a) {
@@ -100,6 +104,7 @@ object GlazEngine {
         voice = Voice(app, messenger)
         tuner = Tuner(app, messenger)
         companion = Companion(app, messenger).also { it.activity = activity }
+        mirilla = Mirilla(app, messenger)
         LinkService.attach(app, messenger)
     }
 
@@ -115,6 +120,8 @@ object GlazEngine {
         keyboards = null
         companion?.close()
         companion = null
+        mirilla?.close()
+        mirilla = null
         KeyRemoteService.channel = null
         KeyRemoteService.taken = emptySet()
         KeyRemoteService.takeAll = false
